@@ -1,0 +1,7 @@
+# Python bytecode caches — generated, never source
+__pycache__/
+*.py[cod]
+
+# Note: dashboard/data.js and dashboard/geocode-cache.json ARE committed on purpose.
+# They're generated, but committing them means anyone who clones this repo gets a
+# working page immediately — no Python, no network, no setup. See README.
