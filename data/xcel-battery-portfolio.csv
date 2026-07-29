@@ -1,0 +1,51 @@
+site,city,county,mw,milestone_stage,interconnection_status,target_cod,pct_complete,open_issues,pm
+Maple Grove BESS 1,Maple Grove,Hennepin County,80,Construction - Electrical,Interconnection Agreement Executed,2026-03-15,62,4,Danielle Ostrander
+Rice County Storage,Faribault,Rice County,120,Commissioning,Interconnection Agreement Executed,2025-12-01,91,2,Marcus Whitfield
+Blue Earth Ridge BESS,Mankato,Blue Earth County,150,Energization,Interconnection Agreement Executed,2025-10-20,97,1,Priya Chandran
+Willmar Prairie Storage,Willmar,Kandiyohi County,60,Interconnection Study,System Impact Study,2026-09-30,22,3,Tom Lindqvist
+Chisago Lakes BESS,Chisago City,Chisago County,100,Engineering & Design,Facilities Study,2026-11-15,34,5,Angela Reyes
+Fergus Falls Storage,Fergus Falls,Otter Tail County,90,Operating,Energized,2025-06-01,100,0,Kevin Okafor
+Owatonna Junction BESS,Owatonna,Steele County,200,Permitting,Interconnection Agreement Executed,2026-12-01,28,6,Sarah Buell
+Redwood Falls Storage,Redwood Falls,Redwood County,75,Construction - Civil,Interconnection Agreement Executed,2026-05-01,48,3,Jim Petrasek
+St. Cloud North BESS,St. Cloud,Stearns County,110,Procurement,Interconnection Agreement Executed,2026-07-15,39,2,Danielle Ostrander
+Winona Bluffs Storage,Winona,Winona County,65,Site Control,Application Submitted,2027-02-01,8,1,Marcus Whitfield
+Albert Lea BESS,Albert Lea,Freeborn County,25,Interconnection Application,Application Submitted,2027-05-01,43,2,Marcus Whitfield
+Marshall Storage,Marshall,Lyon County,120,Operating,Energized,2025-10-15,100,0,Danielle Ostrander
+Hutchinson Energy Storage Center,Hutchinson,McLeod County,40,Site Control,Not Submitted,2025-04-01,10,0,Sarah Buell
+Alexandria Storage Project,Alexandria,Douglas County,100,Permitting,Interconnection Agreement Executed,2027-05-01,35,6,Kevin Okafor
+Bemidji BESS,Bemidji,Beltrami County,50,Engineering & Design,Interconnection Agreement Executed,2025-06-01,26,6,Marcus Whitfield
+Worthington Storage,Worthington,Nobles County,80,Procurement,Interconnection Agreement Executed,2027-05-01,73,1,Sarah Buell
+New Ulm Energy Storage Center,New Ulm,Brown County,120,Interconnection Application,Application Submitted,2026-11-15,88,3,Marcus Whitfield
+Litchfield Storage Project,Litchfield,Meeker County,200,Site Control,Not Submitted,2025-05-01,5,0,Sarah Buell
+Montevideo BESS,Montevideo,Chippewa County,100,Engineering & Design,Interconnection Agreement Executed,2027-06-01,62,5,Tom Lindqvist
+Cambridge Storage,Cambridge,Isanti County,75,Operating,Energized,2027-11-01,100,0,Priya Chandran
+Elk River Energy Storage Center,Elk River,Sherburne County,60,Commissioning,Interconnection Agreement Executed,2025-08-15,49,3,Kevin Okafor
+Northfield Storage Project,Northfield,Rice County,60,Site Control,Not Submitted,2025-06-15,6,0,Tom Lindqvist
+Pipestone BESS,Pipestone,Pipestone County,80,Energization,Interconnection Agreement Executed,2025-11-15,65,7,Priya Chandran
+Detroit Lakes Storage,Detroit Lakes,Becker County,50,Engineering & Design,Interconnection Agreement Executed,2025-12-15,89,6,Sarah Buell
+Cloquet Energy Storage Center,Cloquet,Carlton County,60,Procurement,Interconnection Agreement Executed,2025-09-15,26,0,Marcus Whitfield
+Austin Storage Project,Austin,Mower County,200,Interconnection Study,Facilities Study,2025-11-15,91,1,Sarah Buell
+Brainerd BESS,Brainerd,Crow Wing County,150,Construction - Civil,Interconnection Agreement Executed,2026-09-15,85,0,Marcus Whitfield
+Hibbing Storage,Hibbing,St. Louis County,120,Operating,Energized,2026-11-15,100,0,Marcus Whitfield
+Hastings Energy Storage Center,Hastings,Dakota County,90,Engineering & Design,Interconnection Agreement Executed,2025-08-01,48,2,Marcus Whitfield
+Waseca Storage Project,Waseca,Waseca County,75,Operating,Energized,2027-09-01,100,0,Priya Chandran
+Wadena BESS,Wadena,Wadena County,50,Procurement,Interconnection Agreement Executed,2027-09-01,91,5,Jim Petrasek
+Grand Rapids Storage,Grand Rapids,Itasca County,40,Site Control,Not Submitted,2026-05-01,2,0,Marcus Whitfield
+Little Falls Energy Storage Center,Little Falls,Morrison County,100,Interconnection Application,Application Submitted,2025-09-01,31,7,Priya Chandran
+Rush City Storage Project,Rush City,Chisago County,120,Engineering & Design,Interconnection Agreement Executed,2027-07-01,84,3,Angela Reyes
+Zumbrota BESS,Zumbrota,Goodhue County,200,Construction - Civil,Interconnection Agreement Executed,2027-06-15,81,7,Marcus Whitfield
+Windom Storage,Windom,Cottonwood County,60,Permitting,Interconnection Agreement Executed,2025-06-01,90,3,Tom Lindqvist
+Luverne Energy Storage Center,Luverne,Rock County,40,Site Control,Not Submitted,2027-11-01,5,0,Danielle Ostrander
+Melrose Storage Project,Melrose,Stearns County,40,Procurement,Interconnection Agreement Executed,2027-04-15,77,3,Priya Chandran
+Buffalo BESS,Buffalo,Wright County,150,Energization,Interconnection Agreement Executed,2026-04-15,67,3,Marcus Whitfield
+Monticello Storage,Monticello,Wright County,200,Interconnection Application,Application Submitted,2026-06-15,67,7,Danielle Ostrander
+Sauk Centre Energy Storage Center,Sauk Centre,Stearns County,200,Operating,Energized,2027-02-01,100,0,Sarah Buell
+Wabasha Storage Project,Wabasha,Wabasha County,40,Procurement,Interconnection Agreement Executed,2025-04-01,83,7,Priya Chandran
+Caledonia BESS,Caledonia,Houston County,50,Construction - Civil,Interconnection Agreement Executed,2026-08-01,24,7,Marcus Whitfield
+Slayton Storage,Slayton,Murray County,200,Site Control,Not Submitted,2027-01-01,5,0,Sarah Buell
+Madison Energy Storage Center,Madison,Lac qui Parle County,100,Construction - Electrical,Interconnection Agreement Executed,2025-07-01,36,6,Danielle Ostrander
+Albert Lea Storage Project 2,Albert Lea,Freeborn County,75,Construction - Civil,Interconnection Agreement Executed,2026-05-15,86,7,Priya Chandran
+Marshall BESS 2,Marshall,Lyon County,75,Permitting,Interconnection Agreement Executed,2025-01-01,55,0,Danielle Ostrander
+Hutchinson Storage 2,Hutchinson,McLeod County,100,Energization,Interconnection Agreement Executed,2027-09-01,22,1,Priya Chandran
+Alexandria Energy Storage Center 2,Alexandria,Douglas County,150,Interconnection Application,Application Submitted,2025-11-01,66,1,Tom Lindqvist
+Bemidji Storage Project 2,Bemidji,Beltrami County,150,Energization,Interconnection Agreement Executed,2025-10-01,68,5,Angela Reyes

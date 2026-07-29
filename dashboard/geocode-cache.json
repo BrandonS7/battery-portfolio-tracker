@@ -1,0 +1,227 @@
+{
+  "Albert Lea": {
+    "lat": 43.64801,
+    "lon": -93.36827,
+    "state": "Minnesota"
+  },
+  "Alexandria": {
+    "lat": 45.88524,
+    "lon": -95.37754,
+    "state": "Minnesota"
+  },
+  "Austin": {
+    "lat": 43.66663,
+    "lon": -92.97464,
+    "state": "Minnesota"
+  },
+  "Bemidji": {
+    "lat": 47.47356,
+    "lon": -94.88028,
+    "state": "Minnesota"
+  },
+  "Brainerd": {
+    "lat": 46.35802,
+    "lon": -94.20083,
+    "state": "Minnesota"
+  },
+  "Buffalo": {
+    "lat": 45.17191,
+    "lon": -93.87469,
+    "state": "Minnesota"
+  },
+  "Caledonia": {
+    "lat": 43.63469,
+    "lon": -91.49681,
+    "state": "Minnesota"
+  },
+  "Cambridge": {
+    "lat": 45.57274,
+    "lon": -93.22439,
+    "state": "Minnesota"
+  },
+  "Chisago City": {
+    "lat": 45.37358,
+    "lon": -92.88994,
+    "state": "Minnesota"
+  },
+  "Cloquet": {
+    "lat": 46.72161,
+    "lon": -92.45936,
+    "state": "Minnesota"
+  },
+  "Detroit Lakes": {
+    "lat": 46.81718,
+    "lon": -95.84533,
+    "state": "Minnesota"
+  },
+  "Elk River": {
+    "lat": 45.30385,
+    "lon": -93.56718,
+    "state": "Minnesota"
+  },
+  "Faribault": {
+    "lat": 44.29496,
+    "lon": -93.26883,
+    "state": "Minnesota"
+  },
+  "Fergus Falls": {
+    "lat": 46.28302,
+    "lon": -96.07756,
+    "state": "Minnesota"
+  },
+  "Grand Rapids": {
+    "lat": 47.23717,
+    "lon": -93.53021,
+    "state": "Minnesota"
+  },
+  "Hastings": {
+    "lat": 44.7433,
+    "lon": -92.85243,
+    "state": "Minnesota"
+  },
+  "Hibbing": {
+    "lat": 47.42715,
+    "lon": -92.93769,
+    "state": "Minnesota"
+  },
+  "Hutchinson": {
+    "lat": 44.88774,
+    "lon": -94.36971,
+    "state": "Minnesota"
+  },
+  "Litchfield": {
+    "lat": 45.12718,
+    "lon": -94.52805,
+    "state": "Minnesota"
+  },
+  "Little Falls": {
+    "lat": 45.97635,
+    "lon": -94.3625,
+    "state": "Minnesota"
+  },
+  "Luverne": {
+    "lat": 43.65414,
+    "lon": -96.21281,
+    "state": "Minnesota"
+  },
+  "Madison": {
+    "lat": 45.00968,
+    "lon": -96.19588,
+    "state": "Minnesota"
+  },
+  "Mankato": {
+    "lat": 44.15906,
+    "lon": -94.00915,
+    "state": "Minnesota"
+  },
+  "Maple Grove": {
+    "lat": 45.07246,
+    "lon": -93.45579,
+    "state": "Minnesota"
+  },
+  "Marshall": {
+    "lat": 44.4469,
+    "lon": -95.78835,
+    "state": "Minnesota"
+  },
+  "Melrose": {
+    "lat": 45.67469,
+    "lon": -94.80752,
+    "state": "Minnesota"
+  },
+  "Montevideo": {
+    "lat": 44.94803,
+    "lon": -95.71701,
+    "state": "Minnesota"
+  },
+  "Monticello": {
+    "lat": 45.30552,
+    "lon": -93.79414,
+    "state": "Minnesota"
+  },
+  "New Ulm": {
+    "lat": 44.31246,
+    "lon": -94.46053,
+    "state": "Minnesota"
+  },
+  "Northfield": {
+    "lat": 44.4583,
+    "lon": -93.1616,
+    "state": "Minnesota"
+  },
+  "Owatonna": {
+    "lat": 44.08385,
+    "lon": -93.22604,
+    "state": "Minnesota"
+  },
+  "Pipestone": {
+    "lat": 44.00053,
+    "lon": -96.31753,
+    "state": "Minnesota"
+  },
+  "Redwood Falls": {
+    "lat": 44.5394,
+    "lon": -95.11694,
+    "state": "Minnesota"
+  },
+  "Rush City": {
+    "lat": 45.68551,
+    "lon": -92.96549,
+    "state": "Minnesota"
+  },
+  "Sauk Centre": {
+    "lat": 45.73747,
+    "lon": -94.95252,
+    "state": "Minnesota"
+  },
+  "Slayton": {
+    "lat": 43.98774,
+    "lon": -95.75585,
+    "state": "Minnesota"
+  },
+  "St. Cloud": {
+    "lat": 45.54639,
+    "lon": -94.05972,
+    "state": "Minnesota"
+  },
+  "Wabasha": {
+    "lat": 44.38386,
+    "lon": -92.03294,
+    "state": "Minnesota"
+  },
+  "Wadena": {
+    "lat": 46.44246,
+    "lon": -95.13614,
+    "state": "Minnesota"
+  },
+  "Waseca": {
+    "lat": 44.07774,
+    "lon": -93.50744,
+    "state": "Minnesota"
+  },
+  "Willmar": {
+    "lat": 45.12191,
+    "lon": -95.04334,
+    "state": "Minnesota"
+  },
+  "Windom": {
+    "lat": 43.86635,
+    "lon": -95.11694,
+    "state": "Minnesota"
+  },
+  "Winona": {
+    "lat": 44.04996,
+    "lon": -91.63932,
+    "state": "Minnesota"
+  },
+  "Worthington": {
+    "lat": 43.61996,
+    "lon": -95.5964,
+    "state": "Minnesota"
+  },
+  "Zumbrota": {
+    "lat": 44.29413,
+    "lon": -92.66908,
+    "state": "Minnesota"
+  }
+}

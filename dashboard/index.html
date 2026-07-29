@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Portfolio — Project Status</title>
+<style>
+  /* ---- Palette. Roles, not raw hex, so light/dark swap in one place. ---- */
+  :root {
+    color-scheme: light;
+    --page:        #f9f9f7;
+    --surface:     #fcfcfb;
+    --ink:         #0b0b0b;
+    --ink-2:       #52514e;
+    --ink-muted:   #898781;
+    --grid:        #e1e0d9;
+    --axis:        #c3c2b7;
+    --border:      rgba(11,11,11,0.10);
+    --series-1:    #2a78d6;   /* on track / single-measure bars */
+    --critical:    #d03b3b;   /* at risk (status color, always with icon + label) */
+    --good:        #0ca30c;
+    --shadow:      0 1px 2px rgba(11,11,11,0.06), 0 8px 24px rgba(11,11,11,0.04);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:        #0d0d0d;
+    --surface:     #1a1a19;
+    --ink:         #ffffff;
+    --ink-2:       #c3c2b7;
+    --ink-muted:   #898781;
+    --grid:        #2c2c2a;
+    --axis:        #383835;
+    --border:      rgba(255,255,255,0.10);
+    --series-1:    #3987e5;
+    --critical:    #d03b3b;
+    --good:        #0ca30c;
+    --shadow:      none;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px; }
+
+  /* ---- Header ---- */
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  h1 { font-size: 22px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .asof { color: var(--ink-muted); font-size: 12.5px; }
+  .ghost {
+    background: none; border: 1px solid var(--border); color: var(--ink-2);
+    border-radius: 7px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .ghost:hover { background: var(--surface); color: var(--ink); }
+
+  /* ---- Tabs ---- */
+  nav.tabs { display: flex; gap: 2px; margin: 24px 0 20px; border-bottom: 1px solid var(--border); }
+  nav.tabs button {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--ink-muted); font: inherit; font-size: 13.5px; font-weight: 500;
+    padding: 9px 14px; cursor: pointer; margin-bottom: -1px;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--series-1); }
+  section[hidden] { display: none; }
+
+  /* ---- Stat tiles ---- */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .tile .label { font-size: 11.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .tile .value { font-size: 27px; font-weight: 620; margin-top: 5px; letter-spacing: -0.02em; }
+  .tile .unit { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+  .tile .sub { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+  .tile.flagged .value { color: var(--critical); }
+
+  /* ---- Filters ---- */
+  .filters {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;
+    margin: 22px 0 4px; padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .field select {
+    background: var(--page); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 9px; font: inherit; font-size: 13px; min-width: 165px;
+  }
+  .filters .count { margin-left: auto; font-size: 12.5px; color: var(--ink-2); padding-bottom: 8px; }
+
+  /* ---- Cards & charts ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px 12px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card h2 { font-size: 14.5px; font-weight: 600; margin: 0; }
+  .card .note { font-size: 12px; color: var(--ink-muted); margin: 3px 0 12px; }
+  .card.wide { grid-column: 1 / -1; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* A chart that shrinks past this point renders its labels too small to read, so
+     it scrolls sideways inside its own card instead. The page itself never scrolls. */
+  .plot { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+  .plot svg { min-width: 430px; }
+  .card.wide .plot svg { min-width: 860px; }
+  .empty { color: var(--ink-muted); font-size: 13px; padding: 28px 0 34px; text-align: center; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  /* ---- Needs attention ---- */
+  .attn { margin-top: 16px; }
+  .attn ol { list-style: none; margin: 0; padding: 0; }
+  .attn li {
+    display: flex; gap: 12px; align-items: baseline;
+    padding: 9px 0; border-top: 1px solid var(--grid);
+  }
+  .attn li:first-child { border-top: none; }
+  .attn .name { font-weight: 550; min-width: 190px; }
+  .attn .why { color: var(--ink-2); font-size: 13px; flex: 1; }
+  .attn .late { color: var(--critical); font-size: 12.5px; font-weight: 550; white-space: nowrap; }
+  .attn .mwtag { color: var(--ink-muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* ---- Table ---- */
+  /* Wide tables scroll inside their own card. The page itself must never scroll
+     sideways -- a horizontal scrollbar on the body is always a layout bug. */
+  .tscroll { overflow-x: auto; }
+  .tscroll table { min-width: 620px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; font-weight: 600; font-size: 11.5px; color: var(--ink-muted);
+    text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 10px;
+    border-bottom: 1px solid var(--axis); cursor: pointer; white-space: nowrap; user-select: none;
+  }
+  th:hover { color: var(--ink); }
+  th[data-dir]::after { content: " ↑"; }
+  th[data-dir="desc"]::after { content: " ↓"; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.risk td:first-child { box-shadow: inset 3px 0 0 var(--critical); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600;
+    padding: 2px 7px 2px 5px; border-radius: 20px; white-space: nowrap;
+    border: 1px solid var(--border); color: var(--critical);
+  }
+  .pill.ok { color: var(--ink-muted); }
+  .bar-cell { display: flex; align-items: center; gap: 7px; }
+  .bar-track { width: 46px; height: 5px; border-radius: 3px; background: var(--grid); flex: none; }
+  .bar-fill { height: 5px; border-radius: 3px; background: var(--series-1); }
+
+  /* ---- Tooltip ---- */
+  #tip {
+    position: fixed; pointer-events: none; opacity: 0; transition: opacity .1s;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18); z-index: 50; max-width: 260px;
+  }
+  #tip b { font-weight: 600; }
+  #tip .r { color: var(--critical); font-weight: 600; }
+  .hit { cursor: default; }
+  .hit:hover { opacity: 0.82; }
+
+  /* ---- Build Log ---- */
+  .log { max-width: 68ch; }
+  .log h3 {
+    font-size: 15px; font-weight: 620; margin: 26px 0 2px; letter-spacing: -0.01em;
+  }
+  .log h3:first-child { margin-top: 6px; }
+  .log h3 .when { color: var(--ink-muted); font-weight: 500; }
+  .log p { margin: 0 0 7px; color: var(--ink-2); }
+  .log em { color: var(--ink-muted); font-style: italic; font-size: 13px; }
+  .log hr { border: none; border-top: 1px solid var(--grid); margin: 18px 0; }
+  .log .title { font-size: 13px; color: var(--ink-muted); margin: 0 0 4px; }
+
+  footer { margin-top: 32px; color: var(--ink-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Battery Portfolio — Project Status</h1>
+      <div class="asof" id="asof"></div>
+    </div>
+    <button class="ghost" id="theme">Dark mode</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="sites" aria-selected="false">All Sites</button>
+    <button role="tab" data-tab="weather" aria-selected="false">Site Weather</button>
+    <button role="tab" data-tab="buildlog" aria-selected="false">Build Log</button>
+  </nav>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section id="overview">
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="grid">
+
+      <div class="card">
+        <h2>Where they stand</h2>
+        <p class="note">Megawatts by milestone stage, earliest stage at the top.</p>
+        <div class="plot" id="c-stage"></div>
+      </div>
+
+      <div class="card">
+        <h2>What's blocking it</h2>
+        <p class="note">Sites by interconnection status, not submitted through energized.</p>
+        <div class="plot" id="c-interconnect"></div>
+      </div>
+
+      <div class="card wide">
+        <h2>What's landing when</h2>
+        <p class="note">Megawatts by target commercial operation date. Quarters left of the marker are already past.</p>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--series-1)"></i> On track</span>
+          <span><i class="swatch" style="background:var(--critical)"></i> ⚠ At risk</span>
+        </div>
+        <div class="plot" id="c-cod"></div>
+      </div>
+
+      <div class="card wide">
+        <h2>What's slipping</h2>
+        <p class="note">Each dot is one site. Bottom right is the danger zone — nearly built, already past its date.</p>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--series-1)"></i> On track</span>
+          <span><i class="swatch" style="background:var(--critical)"></i> ⚠ At risk</span>
+        </div>
+        <div class="plot" id="c-slip"></div>
+      </div>
+
+    </div>
+
+    <div class="card attn">
+      <h2>Needs attention</h2>
+      <p class="note" id="attn-note"></p>
+      <ol id="attn-list"></ol>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label for="f-stage">Milestone stage</label>
+        <select autocomplete="off" id="f-stage"></select>
+      </div>
+      <div class="field">
+        <label for="f-status">Interconnection</label>
+        <select autocomplete="off" id="f-status"></select>
+      </div>
+      <div class="field">
+        <label for="f-pm">Project manager</label>
+        <select autocomplete="off" id="f-pm"></select>
+      </div>
+      <div class="field">
+        <label for="f-risk">Show</label>
+        <select autocomplete="off" id="f-risk">
+          <option value="all" selected>All sites</option>
+          <option value="risk">At risk only</option>
+          <option value="ok">On track only</option>
+        </select>
+      </div>
+      <div class="count" id="fcount"></div>
+    </div>
+  </section>
+
+  <!-- ================= ALL SITES ================= -->
+  <section id="sites" hidden>
+    <div class="card">
+      <h2>All sites</h2>
+      <p class="note">Click any column heading to sort. Flagged rows are marked ⚠ At risk — the stripe is a second cue, not the only one.</p>
+      <div class="tscroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="site">Site</th>
+            <th data-sort="city">City</th>
+            <th data-sort="mw" class="num">MW</th>
+            <th data-sort="milestone_stage">Stage</th>
+            <th data-sort="interconnection_status">Interconnection</th>
+            <th data-sort="target_cod">Target COD</th>
+            <th data-sort="pct_complete" class="num">Complete</th>
+            <th data-sort="open_issues" class="num">Issues</th>
+            <th data-sort="pm">PM</th>
+            <th data-sort="risk">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SITE WEATHER (live feed) ================= -->
+  <section id="weather" hidden>
+
+    <div class="tiles" id="wx-tiles"></div>
+
+    <div class="card wide" style="margin-top:16px">
+      <h2>Heat outlook — next 7 days</h2>
+      <p class="note">Hottest reading anywhere in the portfolio, by day. Heat matters here for
+        two reasons: cells derate as ambient climbs, and cooling load rises just as grid
+        demand peaks. <span id="wx-source"></span></p>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--series-1)"></i> Below threshold</span>
+        <span><i class="swatch" style="background:var(--critical)"></i> ⚠ Heat risk</span>
+      </div>
+      <div class="plot" id="c-wx"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>By location</h2>
+      <p class="note">Peak temperature and average daily solar radiation over the next 7 days,
+        hottest first. Megawatts shown so you can see how much of the fleet each row covers.</p>
+      <div class="tscroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Location</th>
+            <th class="num">Sites</th>
+            <th class="num">MW</th>
+            <th class="num">Peak 7d</th>
+            <th class="num">Avg radiation</th>
+            <th>Heat</th>
+          </tr>
+        </thead>
+        <tbody id="wx-tbody"></tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BUILD LOG ================= -->
+  <section id="buildlog" hidden>
+    <div class="card">
+      <h2>Build Log</h2>
+      <p class="note">This is <code>build-log.md</code> at the root of the project — the running story of
+        what gets built here. Every mission adds an entry. Edit the file, re-run
+        <code>python dashboard/build.py</code>, and it shows up here.</p>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <footer>
+    Source: <code>data/xcel-battery-portfolio.csv</code> (50 sites).
+    Regenerate the data with <code>python dashboard/build.py</code>.
+  </footer>
+</div>
+
+<div id="tip" role="tooltip"></div>
+
+<!-- The ?v= stamp is rewritten by build.py. Without it the browser keeps serving a
+     cached copy of data.js and the page shows yesterday's numbers. -->
+<script src="data.js?v=e41875f683f6"></script>
+<script>
+"use strict";
+
+/* =========================================================================
+   1. DERIVE — turn rows into the facts the page needs
+   ========================================================================= */
+
+const TODAY = new Date();
+TODAY.setHours(0, 0, 0, 0);
+const DAY = 86400000;
+
+// Interconnection statuses that mean the utility hasn't signed off yet.
+const PENDING_INTERCONNECT = new Set([
+  "Not Submitted", "Application Submitted", "System Impact Study", "Facilities Study"
+]);
+
+/* The at-risk rule, in one place so it stays checkable. A site is flagged if
+   ANY of these is true -- each reason is kept so the page can say why. */
+function assess(site) {
+  const cod = new Date(site.target_cod + "T00:00:00");
+  const daysToCod = Math.round((cod - TODAY) / DAY);
+  const done = site.interconnection_status === "Energized" || site.milestone_stage === "Operating";
+  const reasons = [];
+
+  if (daysToCod < 0 && !done) reasons.push(`${Math.abs(daysToCod)} days past target COD`);
+  if (site.open_issues >= 3) reasons.push(`${site.open_issues} open issues`);
+  if (PENDING_INTERCONNECT.has(site.interconnection_status) && site.pct_complete > 60) {
+    reasons.push(`${site.pct_complete}% built but interconnection still "${site.interconnection_status}"`);
+  }
+
+  return { ...site, cod, daysToCod, done, reasons, risk: reasons.length > 0 };
+}
+
+const ALL = PORTFOLIO.sites.map(assess);
+const STAGES = PORTFOLIO.stageOrder;
+const STATUSES = PORTFOLIO.interconnectOrder;
+const PMS = [...new Set(ALL.map(s => s.pm))].sort();
+
+/* Axis labels for the interconnection chart. The card title already says
+   "interconnection", so repeating it in every bar label just costs room. */
+const SHORT_STATUS = {
+  "Not Submitted": "Not submitted",
+  "Application Submitted": "Application submitted",
+  "System Impact Study": "System impact study",
+  "Facilities Study": "Facilities study",
+  "Interconnection Agreement Executed": "Agreement executed",
+  "Energized": "Energized"
+};
+
+const fmt = n => n.toLocaleString("en-US");
+const shortDate = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+/* =========================================================================
+   2. STATE
+   ========================================================================= */
+
+const filters = { stage: "", status: "", pm: "", risk: "all" };
+let sortKey = "site", sortDir = "asc";
+
+function visible() {
+  return ALL.filter(s =>
+    (!filters.stage  || s.milestone_stage === filters.stage) &&
+    (!filters.status || s.interconnection_status === filters.status) &&
+    (!filters.pm     || s.pm === filters.pm) &&
+    (filters.risk === "all" || (filters.risk === "risk" ? s.risk : !s.risk))
+  );
+}
+
+/* =========================================================================
+   3. CHART TOOLKIT — small SVG helpers, no libraries
+   ========================================================================= */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+
+function el(name, attrs = {}, text) {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/* Rounded only on the data end, anchored to the baseline. */
+function barPath(x, y, w, h, r, side) {
+  r = Math.max(0, Math.min(r, side === "right" || side === "left" ? w : h, side === "top" ? h : w));
+  if (h <= 0 || w <= 0) return "";
+  if (side === "right") return `M${x},${y}h${w-r}a${r},${r} 0 0 1 ${r},${r}v${h-2*r}a${r},${r} 0 0 1 ${-r},${r}h${-(w-r)}z`;
+  if (side === "top")   return `M${x},${y+h}v${-(h-r)}a${r},${r} 0 0 1 ${r},${-r}h${w-2*r}a${r},${r} 0 0 1 ${r},${r}v${h-r}z`;
+  return `M${x},${y}h${w}v${h}h${-w}z`;
+}
+
+function hoverable(node, html) {
+  node.classList.add("hit");
+  node.addEventListener("mousemove", e => {
+    tip.innerHTML = html;
+    tip.style.opacity = 1;
+    const pad = 14;
+    let x = e.clientX + pad, y = e.clientY + pad;
+    const box = tip.getBoundingClientRect();
+    if (x + box.width > innerWidth - 8) x = e.clientX - box.width - pad;
+    if (y + box.height > innerHeight - 8) y = e.clientY - box.height - pad;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  });
+  node.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+  return node;
+}
+
+function mount(id, svg, rows) {
+  const host = document.getElementById(id);
+  host.innerHTML = "";
+  if (!rows) { host.innerHTML = '<p class="empty">No sites match these filters.</p>'; return; }
+  host.appendChild(svg);
+}
+
+function niceMax(v) {
+  if (v <= 0) return 10;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  return Math.ceil(v / (mag / 2)) * (mag / 2);
+}
+
+/* Each chart is drawn in real pixels at its container's current width, so a
+   label sized 11.5 is 11.5px on screen in every chart -- no viewBox scaling text
+   up in a wide card and down in a narrow one. Below the minimum the chart holds
+   its size and the card scrolls sideways instead (see the .plot CSS, which uses
+   these same numbers). Charts redraw on resize. */
+const MIN_HALF = 430, MIN_FULL = 860;
+const plotWidth = (hostId, min) =>
+  Math.max(min, Math.round(document.getElementById(hostId).clientWidth) || min);
+
+/* ---- Horizontal bar: ordered categories, one measure ---- */
+function hBar(hostId, rows, { unit, label }) {
+  if (!rows.length) return mount(hostId, null, false);
+
+  const GUT = 178, RIGHT = 52, TOP = 8, ROW = 26, BAR = 15;
+  const W = plotWidth(hostId, MIN_HALF), H = TOP + rows.length * ROW + 24;
+  const plotW = W - GUT - RIGHT;
+  const max = niceMax(Math.max(...rows.map(r => r.value)));
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
+
+  // Recessive gridlines behind the bars.
+  for (let i = 0; i <= 4; i++) {
+    const x = GUT + (plotW * i) / 4;
+    svg.appendChild(el("line", { x1: x, y1: TOP, x2: x, y2: TOP + rows.length * ROW,
+      stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x, y: H - 8, "text-anchor": "middle",
+      fill: "var(--ink-muted)", "font-size": 10.5 }, fmt(Math.round((max * i) / 4))));
+  }
+
+  rows.forEach((r, i) => {
+    const y = TOP + i * ROW + (ROW - BAR) / 2;
+    const w = max ? (r.value / max) * plotW : 0;
+
+    // r.short is used where the full category name is too long for the gutter --
+    // the full name still shows in the tooltip, so nothing is lost.
+    svg.appendChild(el("text", { x: GUT - 10, y: y + BAR / 2 + 4, "text-anchor": "end",
+      fill: "var(--ink-2)", "font-size": 11.5 }, r.short || r.name));
+
+    if (w > 0) {
+      const bar = el("path", { d: barPath(GUT, y, w, BAR, 4, "right"), fill: "var(--series-1)" });
+      svg.appendChild(hoverable(bar, r.tip));
+    }
+    // Direct label on the data end -- selective by design: value only, no axis clutter.
+    svg.appendChild(el("text", { x: GUT + w + 7, y: y + BAR / 2 + 4, fill: "var(--ink-2)",
+      "font-size": 11, "font-weight": 550 }, fmt(r.value) + (unit ? " " + unit : "")));
+  });
+
+  svg.appendChild(el("line", { x1: GUT, y1: TOP, x2: GUT, y2: TOP + rows.length * ROW,
+    stroke: "var(--axis)", "stroke-width": 1 }));
+  mount(hostId, svg, true);
+}
+
+/* ---- Stacked vertical bar over time: on-track vs at-risk MW per quarter ---- */
+function codChart(rows) {
+  if (!rows.length) return mount("c-cod", null, false);
+
+  const buckets = new Map();
+  rows.forEach(s => {
+    const q = `${s.cod.getFullYear()}-Q${Math.floor(s.cod.getMonth() / 3) + 1}`;
+    if (!buckets.has(q)) buckets.set(q, { key: q, ok: 0, risk: 0, sites: 0, past: s.cod < TODAY });
+    const b = buckets.get(q);
+    b[s.risk ? "risk" : "ok"] += s.mw;
+    b.sites++;
+  });
+  const qs = [...buckets.values()].sort((a, b) => a.key.localeCompare(b.key));
+
+  const L = 46, R = 12, TOP = 22, BOT = 34, H = 250;
+  const W = plotWidth("c-cod", MIN_FULL), plotW = W - L - R, plotH = H - TOP - BOT;
+  const max = niceMax(Math.max(...qs.map(q => q.ok + q.risk)));
+  const step = plotW / qs.length;
+  const bw = Math.min(38, step * 0.62);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Megawatts reaching commercial operation by quarter, split on track and at risk" });
+
+  for (let i = 0; i <= 4; i++) {
+    const y = TOP + plotH - (plotH * i) / 4;
+    svg.appendChild(el("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: L - 8, y: y + 3.5, "text-anchor": "end",
+      fill: "var(--ink-muted)", "font-size": 10.5 }, fmt(Math.round((max * i) / 4))));
+  }
+  // Unit label sits above the plot and LEFT-aligned to the axis, not in the tick
+  // column -- sharing that column put it on top of the topmost tick label.
+  svg.appendChild(el("text", { x: L, y: TOP - 7, "text-anchor": "start",
+    fill: "var(--ink-muted)", "font-size": 10 }, "MW"));
+
+  qs.forEach((q, i) => {
+    const x = L + i * step + (step - bw) / 2;
+    const hRisk = max ? (q.risk / max) * plotH : 0;
+    const hOk   = max ? (q.ok   / max) * plotH : 0;
+    const base  = TOP + plotH;
+
+    // At risk sits on the baseline; on track stacks above it, with a 2px surface gap.
+    if (hRisk > 0) {
+      svg.appendChild(hoverable(el("path", { d: barPath(x, base - hRisk, bw, hRisk, 4, hOk > 0 ? "none" : "top"),
+        fill: "var(--critical)" }), qtip(q, "risk")));
+    }
+    if (hOk > 0) {
+      const gap = hRisk > 0 ? 2 : 0;
+      svg.appendChild(hoverable(el("path", { d: barPath(x, base - hRisk - gap - hOk, bw, hOk, 4, "top"),
+        fill: "var(--series-1)" }), qtip(q, "ok")));
+    }
+
+    const [yr, qn] = q.key.split("-");
+    svg.appendChild(el("text", { x: x + bw / 2, y: base + 15, "text-anchor": "middle",
+      fill: q.past ? "var(--ink-muted)" : "var(--ink-2)", "font-size": 10.5 }, qn));
+    svg.appendChild(el("text", { x: x + bw / 2, y: base + 27, "text-anchor": "middle",
+      fill: "var(--ink-muted)", "font-size": 10 }, "'" + yr.slice(2)));
+  });
+
+  // Marker between the last past quarter and the first future one.
+  const firstFuture = qs.findIndex(q => !q.past);
+  if (firstFuture > 0) {
+    const x = L + firstFuture * step;
+    svg.appendChild(el("line", { x1: x, y1: TOP - 6, x2: x, y2: TOP + plotH,
+      stroke: "var(--ink-muted)", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+    svg.appendChild(el("text", { x: x + 5, y: TOP - 1, fill: "var(--ink-muted)", "font-size": 10 }, "today"));
+  }
+
+  svg.appendChild(el("line", { x1: L, y1: TOP + plotH, x2: W - R, y2: TOP + plotH,
+    stroke: "var(--axis)", "stroke-width": 1 }));
+  mount("c-cod", svg, true);
+}
+
+function qtip(q, which) {
+  const [yr, qn] = q.key.split("-");
+  return `<b>${qn} ${yr}</b>${q.past ? " · already past" : ""}<br>` +
+    (which === "risk" ? `<span class="r">⚠ At risk: ${fmt(q.risk)} MW</span>` : `On track: ${fmt(q.ok)} MW`) +
+    `<br>Quarter total ${fmt(q.ok + q.risk)} MW across ${q.sites} site${q.sites === 1 ? "" : "s"}`;
+}
+
+/* ---- Dot plot: percent complete vs days to/past COD ---- */
+function slipChart(rows) {
+  if (!rows.length) return mount("c-slip", null, false);
+
+  const L = 52, R = 16, TOP = 16, BOT = 40, H = 300;
+  const W = plotWidth("c-slip", MIN_FULL), plotW = W - L - R, plotH = H - TOP - BOT;
+  const days = rows.map(s => s.daysToCod);
+  const lo = Math.min(-30, Math.floor(Math.min(...days) / 100) * 100);
+  const hi = Math.max(30, Math.ceil(Math.max(...days) / 100) * 100);
+
+  const px = p => L + (p / 100) * plotW;
+  const py = d => TOP + plotH - ((d - lo) / (hi - lo)) * plotH;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Percent complete against days to or past target commercial operation date, one dot per site" });
+
+  // Y gridlines every 200 days.
+  for (let d = Math.ceil(lo / 200) * 200; d <= hi; d += 200) {
+    svg.appendChild(el("line", { x1: L, y1: py(d), x2: W - R, y2: py(d), stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: L - 8, y: py(d) + 3.5, "text-anchor": "end",
+      fill: "var(--ink-muted)", "font-size": 10.5 }, d > 0 ? "+" + d : d));
+  }
+  // The zero line is the deadline itself -- the one line that carries meaning.
+  svg.appendChild(el("line", { x1: L, y1: py(0), x2: W - R, y2: py(0),
+    stroke: "var(--ink-muted)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+  svg.appendChild(el("text", { x: W - R, y: py(0) - 6, "text-anchor": "end",
+    fill: "var(--ink-muted)", "font-size": 10 }, "target COD"));
+
+  for (let p = 0; p <= 100; p += 25) {
+    svg.appendChild(el("text", { x: px(p), y: TOP + plotH + 16, "text-anchor": "middle",
+      fill: "var(--ink-muted)", "font-size": 10.5 }, p + "%"));
+  }
+  svg.appendChild(el("text", { x: L + plotW / 2, y: H - 8, "text-anchor": "middle",
+    fill: "var(--ink-muted)", "font-size": 10.5 }, "Percent complete"));
+  svg.appendChild(el("text", { x: L - 8, y: TOP - 4, "text-anchor": "end",
+    fill: "var(--ink-muted)", "font-size": 10 }, "days"));
+
+  // Draw at-risk dots last so they sit on top; 2px surface ring where dots overlap.
+  [...rows].sort((a, b) => a.risk - b.risk).forEach(s => {
+    const r = 4 + Math.sqrt(s.mw) / 5;
+    const dot = el("circle", { cx: px(s.pct_complete), cy: py(s.daysToCod), r: Math.min(r, 9),
+      fill: s.risk ? "var(--critical)" : "var(--series-1)",
+      stroke: "var(--surface)", "stroke-width": 2 });
+    svg.appendChild(hoverable(dot,
+      `<b>${s.site}</b><br>${s.mw} MW · ${s.milestone_stage}<br>` +
+      `${s.pct_complete}% complete · COD ${shortDate(s.cod)}<br>` +
+      (s.risk ? `<span class="r">⚠ ${s.reasons.join(" · ")}</span>`
+              : (s.done ? "Energized / operating" : `${s.daysToCod} days to go`))));
+  });
+
+  svg.appendChild(el("line", { x1: L, y1: TOP, x2: L, y2: TOP + plotH, stroke: "var(--axis)", "stroke-width": 1 }));
+  mount("c-slip", svg, true);
+}
+
+/* =========================================================================
+   4. RENDER
+   ========================================================================= */
+
+function renderTiles(rows) {
+  const mw       = rows.reduce((a, s) => a + s.mw, 0);
+  const risky    = rows.filter(s => s.risk);
+  const riskMw   = risky.reduce((a, s) => a + s.mw, 0);
+  const liveMw   = rows.filter(s => s.done).reduce((a, s) => a + s.mw, 0);
+  const issues   = rows.reduce((a, s) => a + s.open_issues, 0);
+  const pctRisk  = mw ? Math.round((riskMw / mw) * 100) : 0;
+
+  document.getElementById("tiles").innerHTML = `
+    <div class="tile"><div class="label">Sites</div><div class="value">${rows.length}</div>
+      <div class="sub">${risky.length} flagged</div></div>
+    <div class="tile"><div class="label">Portfolio</div><div class="value">${fmt(mw)}<span class="unit">MW</span></div>
+      <div class="sub">${rows.length ? Math.round(mw / rows.length) : 0} MW average</div></div>
+    <div class="tile flagged"><div class="label">MW at risk</div><div class="value">${fmt(riskMw)}<span class="unit">MW</span></div>
+      <div class="sub">${pctRisk}% of these sites</div></div>
+    <div class="tile"><div class="label">Energized</div><div class="value">${fmt(liveMw)}<span class="unit">MW</span></div>
+      <div class="sub">${rows.filter(s => s.done).length} sites live</div></div>
+    <div class="tile"><div class="label">Open issues</div><div class="value">${fmt(issues)}</div>
+      <div class="sub">${rows.filter(s => s.open_issues >= 3).length} sites with 3+</div></div>`;
+}
+
+function renderAttention(rows) {
+  const risky = rows.filter(s => s.risk)
+    .sort((a, b) => a.daysToCod - b.daysToCod || b.mw - a.mw);
+  const note = document.getElementById("attn-note");
+  const list = document.getElementById("attn-list");
+
+  if (!risky.length) {
+    note.textContent = "Nothing flagged in the current view.";
+    list.innerHTML = "";
+    return;
+  }
+
+  note.innerHTML = `${risky.length} of ${rows.length} sites flagged. A site is flagged when its ` +
+    `target COD has passed and it isn't energized, or it carries 3 or more open issues, or it's ` +
+    `past 60% complete while the interconnection agreement is still pending.`;
+
+  list.innerHTML = risky.slice(0, 12).map(s => `
+    <li>
+      <span class="name">${s.site}</span>
+      <span class="mwtag">${s.mw} MW</span>
+      <span class="why">${s.reasons.join(" · ")}</span>
+      <span class="late">${s.daysToCod < 0 ? Math.abs(s.daysToCod) + "d late" : "on calendar"}</span>
+    </li>`).join("") +
+    (risky.length > 12 ? `<li><span class="why">…and ${risky.length - 12} more — see the All Sites tab.</span></li>` : "");
+}
+
+function renderCharts(rows) {
+  hBar("c-stage", STAGES.map(name => {
+    const bucket = rows.filter(s => s.milestone_stage === name);
+    return {
+      name, value: bucket.reduce((a, s) => a + s.mw, 0),
+      tip: `<b>${name}</b><br>${bucket.length} site${bucket.length === 1 ? "" : "s"} · ` +
+           `${fmt(bucket.reduce((a, s) => a + s.mw, 0))} MW<br>` +
+           `${bucket.filter(s => s.risk).length} flagged`
+    };
+  }).filter(r => r.value > 0), { unit: "MW", label: "Megawatts by milestone stage" });
+
+  hBar("c-interconnect", STATUSES.map(name => {
+    const bucket = rows.filter(s => s.interconnection_status === name);
+    return {
+      name, short: SHORT_STATUS[name] || name, value: bucket.length,
+      tip: `<b>${name}</b><br>${bucket.length} site${bucket.length === 1 ? "" : "s"} · ` +
+           `${fmt(bucket.reduce((a, s) => a + s.mw, 0))} MW<br>` +
+           `${bucket.filter(s => s.risk).length} flagged`
+    };
+  }).filter(r => r.value > 0), { unit: "", label: "Sites by interconnection status" });
+
+  codChart(rows);
+  slipChart(rows);
+}
+
+function renderTable(rows) {
+  const sorted = [...rows].sort((a, b) => {
+    let x = sortKey === "risk" ? (a.risk ? 1 : 0) : a[sortKey];
+    let y = sortKey === "risk" ? (b.risk ? 1 : 0) : b[sortKey];
+    if (typeof x === "string") { x = x.toLowerCase(); y = y.toLowerCase(); }
+    const cmp = x < y ? -1 : x > y ? 1 : 0;
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+
+  document.getElementById("tbody").innerHTML = sorted.map(s => `
+    <tr class="${s.risk ? "risk" : ""}">
+      <td>${s.site}</td>
+      <td>${s.city}</td>
+      <td class="num">${s.mw}</td>
+      <td>${s.milestone_stage}</td>
+      <td>${s.interconnection_status}</td>
+      <td>${s.target_cod}</td>
+      <td class="num">
+        <span class="bar-cell"><span class="bar-track"><span class="bar-fill"
+          style="width:${s.pct_complete * 0.46}px"></span></span>${s.pct_complete}%</span>
+      </td>
+      <td class="num">${s.open_issues}</td>
+      <td>${s.pm}</td>
+      <td>${s.risk ? '<span class="pill">⚠ At risk</span>' : '<span class="pill ok">On track</span>'}</td>
+    </tr>`).join("") || `<tr><td colspan="10" class="empty">No sites match these filters.</td></tr>`;
+}
+
+/* =========================================================================
+   SITE WEATHER — the live external feed, baked in by build.py
+   ========================================================================= */
+
+/* Ambient temperature at which a battery site starts derating and cooling load
+   climbs. Placeholder until someone with the equipment specs confirms it. */
+const HEAT_F = 95;
+
+function weatherRows() {
+  const wx = PORTFOLIO.weather || {};
+  const byCity = wx.byCity || {};
+  return Object.keys(byCity).map(city => {
+    const w = byCity[city];
+    const here = ALL.filter(s => s.city === city);
+    const peak = Math.max(...w.tempMax);
+    return {
+      city,
+      sites: here.length,
+      mw: here.reduce((a, s) => a + s.mw, 0),
+      peak,
+      avgRad: w.radiation.reduce((a, v) => a + v, 0) / w.radiation.length,
+      hotDays: w.tempMax.filter(t => t >= HEAT_F).length,
+      hot: peak >= HEAT_F,
+      w
+    };
+  }).sort((a, b) => b.peak - a.peak);
+}
+
+function renderWeather() {
+  const wx = PORTFOLIO.weather || {};
+  const rows = weatherRows();
+  const src = document.getElementById("wx-source");
+  const tiles = document.getElementById("wx-tiles");
+  const tbody = document.getElementById("wx-tbody");
+
+  if (!rows.length) {
+    src.textContent = wx.source === "fallback"
+      ? "Live feed unavailable — showing the saved sample response."
+      : "No weather data. Run python dashboard/build.py.";
+    tiles.innerHTML = "";
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">No forecast data.</td></tr>`;
+    document.getElementById("c-wx").innerHTML = '<p class="empty">No forecast data.</p>';
+    return;
+  }
+
+  src.innerHTML = `Live from <b>${wx.provider}</b>, ${rows.length} locations, as of ${wx.asOf}. ` +
+    `Re-run <code>python dashboard/build.py</code> to refresh.`;
+
+  // Days come from any city — they all share the same 7-day window.
+  const days = rows[0].w.days;
+  const peakByDay = days.map((d, i) => ({
+    day: d,
+    peak: Math.max(...rows.map(r => r.w.tempMax[i])),
+    where: rows.reduce((best, r) => r.w.tempMax[i] > best.t ? { c: r.city, t: r.w.tempMax[i] } : best,
+                       { c: "", t: -Infinity }),
+    mwHot: rows.filter(r => r.w.tempMax[i] >= HEAT_F).reduce((a, r) => a + r.mw, 0)
+  }));
+
+  const hotSites = rows.filter(r => r.hot);
+  const mwHot = hotSites.reduce((a, r) => a + r.mw, 0);
+  const totalMw = rows.reduce((a, r) => a + r.mw, 0);
+  const hottest = rows[0];
+  const radToday = rows.reduce((a, r) => a + r.w.radiation[0], 0) / rows.length;
+
+  tiles.innerHTML = `
+    <div class="tile"><div class="label">Hottest location</div>
+      <div class="value">${Math.round(hottest.peak)}<span class="unit">°F</span></div>
+      <div class="sub">${hottest.city} · ${hottest.hotDays} day${hottest.hotDays === 1 ? "" : "s"} at or above ${HEAT_F}°</div></div>
+    <div class="tile ${mwHot ? "flagged" : ""}"><div class="label">MW in heat risk</div>
+      <div class="value">${fmt(mwHot)}<span class="unit">MW</span></div>
+      <div class="sub">${hotSites.length} of ${rows.length} locations · ${totalMw ? Math.round(mwHot / totalMw * 100) : 0}% of fleet</div></div>
+    <div class="tile"><div class="label">Solar radiation today</div>
+      <div class="value">${radToday.toFixed(1)}<span class="unit">MJ/m²</span></div>
+      <div class="sub">portfolio average</div></div>
+    <div class="tile"><div class="label">Forecast window</div>
+      <div class="value">${days.length}<span class="unit">days</span></div>
+      <div class="sub">${days[0]} → ${days[days.length - 1]}</div></div>`;
+
+  // ---- Heat outlook: one bar per day, hot days in the status colour ----
+  const L = 46, R = 12, TOP = 22, BOT = 34, H = 250;
+  const W = plotWidth("c-wx", MIN_FULL), plotW = W - L - R, plotH = H - TOP - BOT;
+  const max = niceMax(Math.max(...peakByDay.map(d => d.peak)));
+  const step = plotW / peakByDay.length;
+  const bw = Math.min(46, step * 0.6);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Hottest forecast temperature anywhere in the portfolio, by day" });
+
+  for (let i = 0; i <= 4; i++) {
+    const y = TOP + plotH - (plotH * i) / 4;
+    svg.appendChild(el("line", { x1: L, y1: y, x2: W - R, y2: y, stroke: "var(--grid)", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: L - 8, y: y + 3.5, "text-anchor": "end",
+      fill: "var(--ink-muted)", "font-size": 10.5 }, Math.round((max * i) / 4)));
+  }
+  // Same reason as the quarter chart: out of the tick column, above the plot.
+  svg.appendChild(el("text", { x: L, y: TOP - 7, "text-anchor": "start",
+    fill: "var(--ink-muted)", "font-size": 10 }, "°F"));
+
+  // The threshold line is the one line on this chart that carries meaning.
+  const yThresh = TOP + plotH - (HEAT_F / max) * plotH;
+  svg.appendChild(el("line", { x1: L, y1: yThresh, x2: W - R, y2: yThresh,
+    stroke: "var(--critical)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+  svg.appendChild(el("text", { x: W - R, y: yThresh - 5, "text-anchor": "end",
+    fill: "var(--critical)", "font-size": 10 }, `${HEAT_F}° heat threshold`));
+
+  peakByDay.forEach((d, i) => {
+    const x = L + i * step + (step - bw) / 2;
+    const h = (d.peak / max) * plotH;
+    const hot = d.peak >= HEAT_F;
+    const bar = el("path", { d: barPath(x, TOP + plotH - h, bw, h, 4, "top"),
+      fill: hot ? "var(--critical)" : "var(--series-1)" });
+    svg.appendChild(hoverable(bar,
+      `<b>${d.day}</b><br>${hot ? '<span class="r">⚠ ' : ""}Peak ${d.peak.toFixed(1)}°F` +
+      `${hot ? "</span>" : ""} at ${d.where.c}<br>` +
+      (d.mwHot ? `${fmt(d.mwHot)} MW at or above ${HEAT_F}°` : `Nothing above ${HEAT_F}°`)));
+
+    // Direct label on the data end — selective, value only.
+    svg.appendChild(el("text", { x: x + bw / 2, y: TOP + plotH - h - 6, "text-anchor": "middle",
+      fill: "var(--ink-2)", "font-size": 10.5, "font-weight": 550 }, Math.round(d.peak)));
+
+    const dt = new Date(d.day + "T00:00:00");
+    svg.appendChild(el("text", { x: x + bw / 2, y: TOP + plotH + 15, "text-anchor": "middle",
+      fill: "var(--ink-2)", "font-size": 10.5 },
+      dt.toLocaleDateString("en-US", { weekday: "short" })));
+    svg.appendChild(el("text", { x: x + bw / 2, y: TOP + plotH + 27, "text-anchor": "middle",
+      fill: "var(--ink-muted)", "font-size": 10 }, d.day.slice(5)));
+  });
+
+  svg.appendChild(el("line", { x1: L, y1: TOP + plotH, x2: W - R, y2: TOP + plotH,
+    stroke: "var(--axis)", "stroke-width": 1 }));
+  mount("c-wx", svg, true);
+
+  // ---- By-location table ----
+  tbody.innerHTML = rows.map(r => `
+    <tr class="${r.hot ? "risk" : ""}">
+      <td>${r.city}</td>
+      <td class="num">${r.sites}</td>
+      <td class="num">${fmt(r.mw)}</td>
+      <td class="num">${r.peak.toFixed(1)}°</td>
+      <td class="num">${r.avgRad.toFixed(1)}</td>
+      <td>${r.hot
+        ? `<span class="pill">⚠ ${r.hotDays}d at ${HEAT_F}°+</span>`
+        : '<span class="pill ok">clear</span>'}</td>
+    </tr>`).join("");
+}
+
+/* The Build Log tab renders build-log.md. Deliberately a tiny markdown subset --
+   just what the log file actually uses: ## headings, --- rules, *italics*, and
+   paragraphs. Text is escaped first, so the file can never inject markup. */
+function renderLog() {
+  const host = document.getElementById("log");
+  const src = (PORTFOLIO.buildLog || "").trim();
+  if (!src) {
+    host.innerHTML = '<p class="empty">build-log.md is empty. Entries show up here as missions finish.</p>';
+    return;
+  }
+
+  const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const inline = t => esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+  host.innerHTML = src.split(/\n{2,}/).map(block => {
+    const b = block.trim();
+    if (!b) return "";
+    if (/^---+$/.test(b)) return "<hr>";
+
+    /* An entry is usually a heading plus its own lines with no blank line between,
+       so split the first line off rather than treating the whole block as one thing. */
+    const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
+    let html = "";
+    let rest = lines;
+
+    if (lines[0].startsWith("## ")) {
+      // "## July 28, Mission 1: Proactive" -> the mission leads, the date recedes.
+      const head = lines[0].slice(3).trim();
+      const m = head.match(/^(.*?),\s*(Mission\s.*)$/i);
+      html += m ? `<h3>${inline(m[2])} <span class="when">· ${inline(m[1])}</span></h3>`
+                : `<h3>${inline(head)}</h3>`;
+      rest = lines.slice(1);
+    } else if (lines[0].startsWith("# ")) {
+      rest = lines.slice(1);   // the card heading already says "Build Log"
+    }
+
+    // What's left are the entry's own lines: built / decided / learned.
+    return html + rest.map(line => `<p>${inline(line)}</p>`).join("");
+  }).join("");
+}
+
+function render() {
+  const rows = visible();
+  document.getElementById("fcount").textContent =
+    `${rows.length} of ${ALL.length} sites shown`;
+  renderTiles(rows);
+  renderAttention(rows);
+  renderCharts(rows);
+  renderTable(rows);
+  renderLog();      // not filtered -- the log is the story of the build, not the data
+  renderWeather();  // not filtered either -- weather is about the sites, not the pipeline
+}
+
+/* =========================================================================
+   5. WIRE UP
+   ========================================================================= */
+
+function fillSelect(id, values, allLabel, key) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = `<option value="">${allLabel}</option>` +
+    values.map(v => `<option value="${v}">${v}</option>`).join("");
+  sel.addEventListener("change", () => { filters[key] = sel.value; render(); });
+}
+
+fillSelect("f-stage",  STAGES.filter(v => ALL.some(s => s.milestone_stage === v)), "All stages", "stage");
+fillSelect("f-status", STATUSES.filter(v => ALL.some(s => s.interconnection_status === v)), "All statuses", "status");
+fillSelect("f-pm",     PMS, "All managers", "pm");
+document.getElementById("f-risk").addEventListener("change", e => { filters.risk = e.target.value; render(); });
+
+/* Belt and braces with autocomplete="off": if a browser still hands back restored
+   dropdown values on reload, adopt them instead of letting the controls show one
+   thing while the charts show another. */
+function syncFiltersFromControls() {
+  filters.stage  = document.getElementById("f-stage").value;
+  filters.status = document.getElementById("f-status").value;
+  filters.pm     = document.getElementById("f-pm").value;
+  filters.risk   = document.getElementById("f-risk").value || "all";
+}
+addEventListener("pageshow", () => { syncFiltersFromControls(); render(); });
+
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b =>
+      b.setAttribute("aria-selected", String(b === btn)));
+    document.querySelectorAll("main, section").forEach(s => { s.hidden = s.id !== btn.dataset.tab; });
+    /* Charts are drawn at their container's pixel width, and a hidden container
+       measures zero. Redraw whatever just became visible. */
+    if (btn.dataset.tab === "overview") renderCharts(visible());
+    if (btn.dataset.tab === "weather") renderWeather();
+  });
+});
+
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.sort;
+    sortDir = sortKey === key && sortDir === "asc" ? "desc" : "asc";
+    sortKey = key;
+    document.querySelectorAll("th[data-sort]").forEach(o => o.removeAttribute("data-dir"));
+    th.setAttribute("data-dir", sortDir);
+    renderTable(visible());
+  });
+});
+
+const themeBtn = document.getElementById("theme");
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  themeBtn.textContent = dark ? "Dark mode" : "Light mode";
+});
+if (matchMedia("(prefers-color-scheme: dark)").matches) themeBtn.click();
+
+/* Charts are drawn at the container's pixel width, so a resize needs a redraw.
+   Debounced -- a drag fires this dozens of times a second otherwise. */
+let resizeTimer;
+addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderCharts(visible()), 120);
+});
+
+document.getElementById("asof").textContent =
+  `${ALL.length} sites · ${fmt(ALL.reduce((a, s) => a + s.mw, 0))} MW · as of ${shortDate(TODAY)}`;
+
+render();
+</script>
+</body>
+</html>
